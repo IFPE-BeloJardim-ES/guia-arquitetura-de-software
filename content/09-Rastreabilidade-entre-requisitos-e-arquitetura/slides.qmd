@@ -68,18 +68,16 @@ sistema, essa identificação pode se tornar difícil.
 É a capacidade de estabelecer e acompanhar relações entre os requisitos
 e os diferentes artefatos produzidos durante o desenvolvimento de software.
 
-```text
-      REQUISITO
-          |
-          v
-      ARQUITETURA
-          |
-          v
-     IMPLEMENTAÇÃO
-          |
-          v
-        TESTES
-```
+REQUISITO
+   |
+   v
+ARQUITETURA
+   |
+   v
+IMPLEMENTAÇÃO
+   |
+   v
+TESTES
 
 - Identifica onde os requisitos estão representados.
 - Permite acompanhar sua realização no sistema.
@@ -104,7 +102,7 @@ conseguir identificar como essas necessidades estão representadas nos
 artefatos produzidos.
 :::
 
-## Tipos de rastreabilidade
+## Tipos de rastreabilidade — Direção
 
 **Forward Traceability — Para frente**
 
@@ -120,6 +118,21 @@ Implementação ──────> Requisito
 ```
 Permite identificar qual requisito deu origem a determinado elemento.
 
+::: {.notes}
+Aqui, a classificação mostra a **direção da consulta**.
+
+Na rastreabilidade para frente, partimos de um requisito e seguimos
+até os elementos desenvolvidos a partir dele.
+
+Na rastreabilidade para trás, fazemos o caminho inverso: partimos
+de um elemento e buscamos identificar o requisito relacionado.
+
+A diferença principal está, portanto, no sentido em que a relação
+é percorrida.
+:::
+
+## Tipos de rastreabilidade — Nível
+
 **Vertical Traceability — Vertical**
 
 ```text
@@ -129,6 +142,7 @@ Arquitetura
     |
 Implementação
 ```
+
 Relaciona artefatos de diferentes níveis de desenvolvimento.
 
 **Horizontal Traceability — Horizontal**
@@ -136,33 +150,21 @@ Relaciona artefatos de diferentes níveis de desenvolvimento.
 ```text
 Requisito A <──────> Requisito B
 ```
+
 Relaciona elementos de um mesmo nível ou artefatos correspondentes.
 
 ::: {.notes}
-Existem diferentes perspectivas para compreender as relações de
-rastreabilidade.
+Aqui, a classificação considera os níveis dos artefatos relacionados.
 
-Na rastreabilidade para frente, partimos de um requisito para identificar
-os elementos desenvolvidos a partir dele.
-
-Na rastreabilidade para trás, fazemos o caminho inverso, buscando descobrir
-qual requisito está relacionado a determinado componente.
-
-Já a rastreabilidade vertical conecta diferentes níveis do desenvolvimento,
+A rastreabilidade vertical conecta elementos de diferentes níveis,
 como requisitos, arquitetura e implementação.
 
-A horizontal estabelece relações entre elementos de um mesmo nível ou
-artefatos correspondentes.
+Já a rastreabilidade horizontal relaciona elementos que estão no
+mesmo nível ou que são artefatos correspondentes.
 
-As classificações indicam perspectivas diferentes: a direção do relacionamento e o nível dos artefatos relacionados.
-
-Essas perspectivas se complementam e ajudam a compreender melhor as
-dependências existentes no sistema.
-
-Com esses conceitos estabelecidos, podemos avançar para entender como
-essas relações são organizadas e mantidas na prática.
+Assim, temos duas perspectivas complementares: direção, para frente
+ou para trás, e nível, vertical ou horizontal.
 :::
-
 ## Requisitos e arquitetura
 
 - **Requisitos funcionais:** definem o que o sistema deve fazer.
@@ -243,18 +245,34 @@ identificadores, tipos de vínculo e responsáveis pela atualização.
 :::
 
 
-## Exemplo aplicado: sistema de agendamento de consultas
+## Exemplo aplicado: sistema de agendamento {#exemplo-agendamento}
 
-**Cenário:** uma clínica ambulatorial precisa de um sistema para gerenciar o agendamento de consultas.
+::: {.compact-slide}
 
-**Principais funcionalidades:**
-- Consultar horários disponíveis por especialidade.
-- Solicitar consultas e receber confirmação.
+**Cenário**
+
+Uma clínica ambulatorial precisa de um sistema
+para gerenciar o agendamento de consultas.
+
+**Principais funcionalidades**
+
+- Consultar horários por especialidade.
+- Solicitar e confirmar consultas.
 - Enviar confirmação por e-mail.
-- Controlar o acesso às operações.
-- Garantir rapidez na consulta de disponibilidade.
+- Controlar acesso às operações.
+- Garantir rapidez na consulta.
 
-**Estrutura do sistema:**
+:::
+
+::: {.notes}
+Para demonstrar a rastreabilidade, utilizamos como exemplo uma clínica
+ambulatorial que precisa organizar seus agendamentos.
+
+O sistema possui cinco requisitos, que representam tanto funcionalidades
+quanto necessidades de qualidade, como desempenho e segurança.
+:::
+
+## Exemplo aplicado: estrutura do sistema
 
 | Elemento | Identificação |
 |---|---|
@@ -263,21 +281,16 @@ identificadores, tipos de vínculo e responsáveis pela atualização.
 | Componentes | COMP-01 a COMP-06 |
 | Testes | TST-01 a TST-05 |
 
-**Objetivo:** demonstrar como os requisitos são relacionados às decisões arquiteturais, aos componentes e aos testes.
-
+**Objetivo:** relacionar requisitos às decisões arquiteturais,
+aos componentes e aos testes.
 
 ::: {.notes}
-Para demonstrar a rastreabilidade, utilizamos como exemplo uma clínica ambulatorial que precisa organizar seus agendamentos.
-O sistema possui cinco requisitos, que representam tanto funcionalidades quanto necessidades de qualidade, como desempenho e segurança.
-Esses requisitos são relacionados a decisões arquiteturais, componentes responsáveis pela implementação e testes que verificam se o comportamento esperado foi alcançado.
-Com essa estrutura, conseguimos acompanhar como cada necessidade da clínica está representada no sistema.
+Esses identificadores serão usados na matriz de rastreabilidade.
+Assim, conseguimos acompanhar como cada necessidade da clínica
+está representada no sistema.
 :::
 
-## Demonstração prática: rastreabilidade e análise de impacto
-
-## Demonstração prática: rastreabilidade e análise de impacto
-
-**1. Matriz de rastreabilidade**
+## Demonstração prática: matriz de rastreabilidade
 
 | Requisito | Decisões | Componentes | Teste |
 |---|---|---|---|
@@ -287,62 +300,37 @@ Com essa estrutura, conseguimos acompanhar como cada necessidade da clínica est
 | REQ-04 | DA-02, DA-04 | COMP-02, 03, 06 | TST-04 |
 | REQ-05 | DA-05 | COMP-01, 06 | TST-05 |
 
-**2. Alteração do requisito REQ-04**
-
-- Antes: 95% das consultas respondidas em até 2 segundos.
-- Depois: 99% das consultas respondidas em até 500 ms.
-
-**3. Elementos identificados na análise de impacto**
-
-- Decisões: DA-02 e DA-04.
-- Componentes: COMP-02, COMP-03 e COMP-06.
-- Teste: TST-04.
-
-**Resultado:** a rastreabilidade permite identificar quais elementos precisam ser reavaliados após uma mudança.
-
 ::: {.notes}
-Agora vamos observar a aplicação da rastreabilidade.
-No notebook, criamos uma matriz que relaciona cada requisito às decisões arquiteturais, aos componentes e aos testes correspondentes.
-Para demonstrar a utilidade dessa estrutura, alteramos o requisito REQ-04. Inicialmente, o sistema deveria responder a 95% das consultas em até dois segundos. Depois, a exigência passou a ser de 99% das consultas em até 500 milissegundos.
-Ao consultar os relacionamentos, o notebook identifica duas decisões arquiteturais, três componentes e um teste que precisam ser reavaliados.
-Dessa forma, em vez de procurar manualmente em todo o sistema, a equipe utiliza os vínculos registrados para identificar os possíveis impactos da mudança.
+A matriz relaciona cada requisito às decisões arquiteturais,
+aos componentes e aos testes correspondentes.
+
+Vamos usar o REQ-04 para observar como uma mudança pode ser rastreada.
 :::
 
+## Demonstração prática: análise de impacto
 
-## Artigo principal: abordagem e avaliação
+### Alteração do requisito REQ-04
 
-- Ballarín et al. (2023): **11 linguagens arquiteturais**.
-- Caso industrial ferroviário da **CAF**, com 16 requisitos.
-- Recuperação de vínculos por similaridade textual (**LSI**).
-- Comparação com vínculos aprovados; métricas de precisão,
-  revocação, F-measure e MCC. [@ballarin2023influence]
+- **Antes:** 95% das consultas respondidas em até 2 segundos.
+- **Depois:** 99% das consultas respondidas em até 500 ms.
 
-::: {.notes}
-Explicar a passagem do exemplo da clínica para a pesquisa: o artigo
-pergunta se a linguagem usada para modelar a arquitetura influencia
-a recuperação automática dos vínculos com requisitos. A equipe da
-CAF forneceu requisitos, modelos e vínculos aprovados para comparação.
-O procedimento usa a mesma abordagem RTAL baseada em LSI para as
-linguagens avaliadas. As métricas avaliam os vínculos recuperados;
-não medem o desempenho do sistema da clínica.
-:::
+### Elementos identificados
 
-## Resultados e limites do estudo
+- **Decisões:** DA-02 e DA-04.
+- **Componentes:** COMP-02, COMP-03 e COMP-06.
+- **Teste:** TST-04.
 
-- No caso estudado, linguagens de **propósito geral/pesquisa**
-  tiveram os melhores indicadores médios.
-- Nesse grupo: precisão média **0,51** e revocação média **0,38**.
-- Os autores pedem replicação em outros estudos de caso.
-- O parâmetro da LSI foi mantido fixo para comparar linguagens.
+**Resultado:** a rastreabilidade permite identificar quais elementos
+precisam ser reavaliados após uma mudança.
 
 ::: {.notes}
-Precisão é a parcela dos vínculos recuperados que estava correta;
-revocação é a parcela dos vínculos corretos que foi recuperada.
-Os valores 0,51 e 0,38 são médias do grupo de linguagens de
-propósito geral/pesquisa no caso da CAF, não valores da clínica nem
-garantia de desempenho em qualquer projeto. A seção de ameaças à
-validade reconhece a necessidade de replicação e que a escolha do
-parâmetro k na LSI pode influenciar a acurácia [@ballarin2023influence].
+Ao alterar o REQ-04, consultamos os relacionamentos registrados na matriz.
+
+O notebook identifica duas decisões arquiteturais, três componentes
+e um teste como candidatos à revisão.
+
+A rastreabilidade não determina automaticamente tudo que deve mudar;
+ela reduz a busca e mostra onde a equipe deve investigar o impacto.
 :::
 
 ## Artigo principal: abordagem e avaliação
