@@ -36,7 +36,7 @@ keywords: [transações distribuídas, 2PC, two-phase commit, Saga, microsservi�
 <dd>[Microsserviços](../05-microsservicos/index.qmd)</dd>
 <dt>Formatos</dt>
 <dd>
-[notebook](notebook.ipynb){.formato} [áudio](https://drive.google.com/drive/folders/1YEhliUYZSWkVbFYr-1ZmjoayMh3FI0XG){.formato} [transcrição](assets/audio-transcricao.md){.formato} [gem](https://gemini.google.com/gem/1SVhArn562AqA-bwmIyBX1B7Y9ayb5YgZ?usp=sharing){.formato} [slides](slides.qmd){.formato}
+[notebook](notebook.ipynb){.formato} [áudio](https://notebooklm.link.google/EMUzDts98b50){.formato} [transcrição](assets/audio-transcricao.md){.formato} [gem](https://gemini.google.com/gem/1SVhArn562AqA-bwmIyBX1B7Y9ayb5YgZ?usp=sharing){.formato} [slides](slides.qmd){.formato}
 </dd>
 </dl>
 :::

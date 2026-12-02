@@ -65,7 +65,7 @@ trade-offs sob contenção.
 **Autores:** Emerson Silva, Gustavo Henrique, José Victor, Randson Bredley, Thiago
 Leal e Thiago Patriota.
 
-**Formatos:** [texto](content/06-transacoes-em-arquiteturas-distribuidas/index.qmd) · [notebook](content/06-transacoes-em-arquiteturas-distribuidas/notebook.ipynb) · [áudio](https://drive.google.com/drive/folders/1YEhliUYZSWkVbFYr-1ZmjoayMh3FI0XG) · [transcrição](content/06-transacoes-em-arquiteturas-distribuidas/assets/audio-transcricao.md) · [gem](https://gemini.google.com/gem/1SVhArn562AqA-bwmIyBX1B7Y9ayb5YgZ?usp=sharing) · [slides](content/06-transacoes-em-arquiteturas-distribuidas/slides.qmd)
+**Formatos:** [texto](content/06-transacoes-em-arquiteturas-distribuidas/index.qmd) · [notebook](content/06-transacoes-em-arquiteturas-distribuidas/notebook.ipynb) · [áudio](https://notebooklm.link.google/EMUzDts98b50) · [transcrição](content/06-transacoes-em-arquiteturas-distribuidas/assets/audio-transcricao.md) · [gem](https://gemini.google.com/gem/1SVhArn562AqA-bwmIyBX1B7Y9ayb5YgZ?usp=sharing) · [slides](content/06-transacoes-em-arquiteturas-distribuidas/slides.qmd)
 
 ## O que cada tópico entrega
 

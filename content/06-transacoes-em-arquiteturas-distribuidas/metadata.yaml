@@ -89,7 +89,7 @@ formatos:
   audio_notebooklm:
     entregue: true
     arquivo: ""
-    url: "https://drive.google.com/drive/folders/1YEhliUYZSWkVbFYr-1ZmjoayMh3FI0XG"
+    url: "https://notebooklm.link.google/EMUzDts98b50"
     duracao_min: 5
     transcricao: "assets/audio-transcricao.md"
   gem_gemini:
