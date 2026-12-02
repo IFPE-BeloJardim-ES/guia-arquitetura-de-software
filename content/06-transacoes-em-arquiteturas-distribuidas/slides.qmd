@@ -2,12 +2,12 @@
 title: "Transações Distribuídas: 2PC e Saga"
 subtitle: "A dança caótica do \"ou tudo, ou nada\""
 author:
-  - "Thiago Leal"
   - "Emerson Silva"
+  - "Gustavo Henrique"
   - "José Victor"
   - "Randson Bredley"
+  - "Thiago Leal"
   - "Thiago Patriota"
-  - "Gustavo Henrique"
 date: 2026-11-17
 date-modified: last-modified
 bibliography: referencias.bib
@@ -90,7 +90,7 @@ No 2PC, o rigor do monolito é forçado sobre a rede: quem votou "sim" fica bloq
 
 ```{mermaid}
 %%| fig-height: 4.6
-%%{init: {"theme": "light", "sequence": {"mirrorActors": false, "actorMargin": 35, "messageMargin": 20, "boxMargin": 6, "noteMargin": 6, "width": 125, "height": 36}, "themeVariables": {"primaryTextColor": "#ffffff", "textColor": "#ffffff", "actorBkg": "#1e293b", "actorBorder": "#38bdf8", "actorTextColor": "#ffffff", "signalColor": "#38bdf8", "signalTextColor": "#ffffff", "noteBkgColor": "#ffffff", "noteBorderColor": "#818cf8", "noteTextColor": "#ffffff", "labelBoxBkgColor": "#1e293b", "labelBoxBorderColor": "#38bdf8", "labelTextColor": "#ffffff", "edgeLabelBackground": "transparent"}} }%%
+%%{init: {"theme": "light", "sequence": {"mirrorActors": false, "actorMargin": 35, "messageMargin": 20, "boxMargin": 6, "noteMargin": 6, "width": 125, "height": 36}, "themeVariables": {"primaryTextColor": "#ffffff", "textColor": "#ffffff", "actorBkg": "#1e293b", "actorBorder": "#38bdf8", "actorTextColor": "#ffffff", "signalColor": "#38bdf8", "signalTextColor": "#ffffff", "noteBkgColor": "#1e293b", "noteBorderColor": "#818cf8", "noteTextColor": "#ffffff", "labelBoxBkgColor": "#1e293b", "labelBoxBorderColor": "#38bdf8", "labelTextColor": "#ffffff", "edgeLabelBackground": "transparent"}} }%%
 sequenceDiagram
     participant C as Coordenador
     participant E as Estoque
@@ -115,7 +115,6 @@ Restrições estritas do protocolo:
 
 - **Efetivar ou liberar a trava antes da decisão**: quem votou "sim" aguarda bloqueado o veredito do coordenador
 - **Decidir sem todos os votos**: um único "não" ou um participante silencioso derruba a transação inteira
-- **Ignorar latência externa**: qualquer atraso em um serviço propaga bloqueio para toda a cadeia
 
 ## Saga: a Bailarina Flexível
 
@@ -133,8 +132,8 @@ Se o último passo falha, a Saga executa as compensações dos passos já confir
 ```{mermaid}
 %%{init: {"theme": "dark", "themeVariables": {"edgeLabelBackground": "transparent", "labelTextColor": "#ffffff"}} }%%
 flowchart LR
-    T1["T1 Estoque<br/><i>reserva o tênis</i>"] -->|evento| T2["T2 Pagamento<br/><i>cobra o cartão</i>"]
-    T2 -->|evento| T3["T3 Frete<br/><i>gera a etiqueta</i>"]
+    T1["T1 Estoque<br/><i>reserva o tênis</i>"] -->|orquestrador chama| T2["T2 Pagamento<br/><i>cobra o cartão</i>"]
+    T2 -->|orquestrador chama| T3["T3 Frete<br/><i>gera a etiqueta</i>"]
     T3 -.->|falhou| C2["C2 Pagamento<br/><i>estorna valor</i>"]
     C2 -.->|ordem inversa| C1["C1 Estoque<br/><i>devolve à prateleira</i>"]
 
@@ -143,7 +142,7 @@ flowchart LR
     style T3 fill:#1e293b,stroke:#818cf8,stroke-width:2px,color:#f8fafc
     style C2 fill:#4c0519,stroke:#fb7185,stroke-width:2px,color:#ffe4e6
     style C1 fill:#4c0519,stroke:#fb7185,stroke-width:2px,color:#ffe4e6
-    linkStyle 3,4 stroke:#fb7185,stroke-width:3px,stroke-dasharray:5 4
+    linkStyle 2,3 stroke:#fb7185,stroke-width:3px,stroke-dasharray:5 4
 ```
 
 - **Linhas contínuas**: caminho feliz com travas curtas e locais
@@ -208,7 +207,7 @@ Disputa concorrente pelo **mesmo tênis em promoção**:
 
 Dados reais medidos por Fan et al. [@fan2020twopc, pp. 15-18] em e-commerce (pedido, estoque e conta):
 
-| Threads simultâneas | Banco local (ref.) | 2PC | 2PC* (SAOL) | Commit rate (2PC) |
+| Threads simultâneas | Banco local (ref.) | 2PC | 2PC* (SAOL) | Taxa de commit (2PC) |
 |---|---|---|---|---|
 | 50 | 843,9 TPS | 603,4 TPS | 703,7 TPS | 0,98 |
 | 100 | 838,1 TPS | 390,6 TPS | 670,3 TPS | 0,89 |
@@ -230,7 +229,7 @@ A tabela sintetiza os compromissos: o 2PC troca desempenho e disponibilidade por
 
 - **Use 2PC (ou variação otimizada) quando:**
   - Todos os serviços suportam o protocolo na mesma rede de baixa latência
-  - A cadeia é curta (2 ou 3 serviços) e a disputa pelos mesmos dados é baixa (até ~50 *threads*)
+  - A cadeia é curta (2 ou 3 serviços) e a disputa pelos mesmos dados é baixa (meça o seu pico; no artigo, até 50 *threads*)
   - O negócio proíbe exibir qualquer estado intermediário (ex.: sistema financeiro fechado)
 
 - **Use Saga quando:**

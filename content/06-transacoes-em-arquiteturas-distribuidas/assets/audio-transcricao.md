@@ -1,6 +1,6 @@
 # Transcrição do Áudio — Transações Distribuídas: 2PC e Saga
 
-## Esta é a transcrição do episódio de áudio gerado pelo NotebookLM a partir do texto e das referências do tópico Transações Distribuídas: 2PC e Saga.
+Esta é a transcrição do episódio de áudio gerado pelo NotebookLM a partir do texto e das referências do tópico Transações Distribuídas: 2PC e Saga.
 
 Sabe aquela situação de comprar ingressos para um show muito concorrido com um grupo de amigos?
 Ah, um clássico.

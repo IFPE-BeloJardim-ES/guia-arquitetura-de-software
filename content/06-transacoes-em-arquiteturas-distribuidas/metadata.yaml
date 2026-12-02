@@ -41,9 +41,9 @@ autores:
     github: "ThiagoPatriotaDev"
     orcid: ""
 
-status: "rascunho"        # rascunho | em-revisao | publicado | modelo
+status: "em-revisao"        # rascunho | em-revisao | publicado | modelo
 data_criacao: "2026-11-17"
-ultima_revisao: "2026-11-17"
+ultima_revisao: "2026-12-01"
 revisado_por:
   - nome: "Ian Képler dos Santos Araújo"
     grupo: "Grupo 2"
@@ -53,7 +53,7 @@ revisado_por:
     grupo: "Grupo 2"
     github: "Jgabriel1800"
 
-  - nome: "João Lucas da Silva Soares Oliveria"
+  - nome: "João Lucas da Silva Soares Oliveira"
     grupo: "Grupo 2"
     github: "jwaoluckas"
 
@@ -74,7 +74,7 @@ competencias:
   - "Descrever a estrutura dos protocolos 2PC e Saga e identificar seus componentes"
   - "Avaliar quando o uso de 2PC (ou variações otimizadas) ou Saga é adequado ao problema"
   - "Analisar os trade-offs entre consistência, vazão sob contenção, latência, disponibilidade e esforço de desenvolvimento"
-  - "Implementar uma Saga com transações compensatórias idempotentes em Python"
+  - "Implementar uma Saga com transações compensatórias em Python e discutir sua idempotência"
 nivel_bloom: ["compreender", "aplicar", "analisar"]
 pre_requisitos: ["microsservicos"]
 topicos_relacionados: ["microsservicos"]
@@ -90,7 +90,7 @@ formatos:
     entregue: true
     arquivo: ""
     url: "https://drive.google.com/drive/folders/1YEhliUYZSWkVbFYr-1ZmjoayMh3FI0XG"
-    duracao_min: 10
+    duracao_min: 5
     transcricao: "assets/audio-transcricao.md"
   gem_gemini:
     entregue: true
@@ -104,7 +104,7 @@ formatos:
       vazão sob contenção, latência e disponibilidade ao comparar 2PC e Saga.
   slides:
     entregue: true
-    num_slides:
+    num_slides: 19 19
   # opcionais
   video:
     entregue: false

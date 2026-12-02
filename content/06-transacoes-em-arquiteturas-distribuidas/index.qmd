@@ -28,12 +28,15 @@ keywords: [transações distribuídas, 2PC, two-phase commit, Saga, microsservi�
 ::: {.meta-topico}
 <dl>
 <dt>Competências</dt>
-<dd>Descrever a estrutura dos protocolos 2PC e Saga e avaliar quando adotar cada abordagem em sistemas distribuídos</dd>
+<dd>Descrever a estrutura dos protocolos 2PC e Saga e identificar seus componentes</dd>
+<dd>Avaliar quando o uso de 2PC (ou variações otimizadas) ou Saga é adequado ao problema</dd>
+<dd>Analisar os trade-offs entre consistência, vazão sob contenção, latência, disponibilidade e esforço de desenvolvimento</dd>
+<dd>Implementar uma Saga com transações compensatórias em Python e discutir sua idempotência</dd>
 <dt>Pré-requisitos</dt>
-<dd>Nenhum</dd>
+<dd>[Microsserviços](../05-microsservicos/index.qmd)</dd>
 <dt>Formatos</dt>
 <dd>
-[notebook](notebook.ipynb){.formato} [áudio](https://drive.google.com/drive/folders/1YEhliUYZSWkVbFYr-1ZmjoayMh3FI0XG){.formato} [gem](https://gemini.google.com/gem/1SVhArn562AqA-bwmIyBX1B7Y9ayb5YgZ?usp=sharing){.formato} [slides](slides.qmd){.formato}
+[notebook](notebook.ipynb){.formato} [áudio](https://drive.google.com/drive/folders/1YEhliUYZSWkVbFYr-1ZmjoayMh3FI0XG){.formato} [transcrição](assets/audio-transcricao.md){.formato} [gem](https://gemini.google.com/gem/1SVhArn562AqA-bwmIyBX1B7Y9ayb5YgZ?usp=sharing){.formato} [slides](slides.qmd){.formato}
 </dd>
 </dl>
 :::
@@ -44,7 +47,7 @@ keywords: [transações distribuídas, 2PC, two-phase commit, Saga, microsservi�
 
 Pense num grupo de amigos comprando ingressos para o show da banda favorita: cada um precisa garantir o seu lugar, transferir a grana e confirmar o transporte. Se a internet de alguém cair bem na hora do PIX, a compra inteira tem que ser cancelada, para ninguém ficar sozinho na porta do evento.
 
-Nos bons e velhos tempos do monolito, a vida era mansa: um único banco relacional, um `BEGIN TRANSACTION`, um monte de alterações e, se algo desse errado, um `ROLLBACK` salvador. O banco resolvia tudo sozinho (as transações ACID) [@breitbart1992overview]. Aí o mundo virou uma república de microsserviços, e cada um ficou dono do seu banco: o Estoque guarda os tênis numa ponta, o Pagamento processa o cartão na outra, o Frete calcula a entrega num terceiro lugar.
+Nos bons e velhos tempos do monólito, a vida era mansa: um único banco relacional, um `BEGIN TRANSACTION`, um monte de alterações e, se algo desse errado, um `ROLLBACK` salvador. O banco resolvia tudo sozinho (as transações ACID) [@breitbart1992overview]. Aí o mundo virou uma república de microsserviços, e cada um ficou dono do seu banco: o Estoque guarda os tênis numa ponta, o Pagamento processa o cartão na outra, o Frete calcula a entrega num terceiro lugar.
 
 A dificuldade tem nome: **manter a consistência entre bancos independentes**. Como baixar o estoque somente se o pagamento for aprovado, se não existe mais um banco único para dar o `ROLLBACK`? Quando uma aplicação chama vários microsserviços, é preciso uma transação distribuída para atualizar todos os bancos de forma consistente [@fan2020twopc, p. 1; @helland2007beyond].
 
@@ -56,14 +59,14 @@ Duas estruturas respondem à mesma pergunta: quem garante o "ou tudo, ou nada"? 
 
 ### 2PC: o General Rigoroso
 
-O 2PC tenta levar o rigor do monolito para o mundo distribuído. Tem dois tipos de componente: o **coordenador** (o General) e os **participantes** (os serviços). O protocolo acontece em duas fases estritas:
+O 2PC tenta levar o rigor do monólito para o mundo distribuído. Tem dois tipos de componente: o **coordenador** (o General) e os **participantes** (os serviços). Como mostra o diagrama abaixo (Figura 1), o protocolo acontece em duas fases estritas:
 
 - **Fase 1, prepare (votação):** o coordenador pergunta a todos se conseguem fazer a alteração. Cada participante **trava os seus recursos** e vota "sim, estou pronto" ou "não, deu ruim".
-- **Fase 2, commit (execução):** se todos votaram "sim", o coordenador manda efetivar. Se um único participante votou "não" (ou sumiu), manda todo mundo desfazer (*abort*). Só então as travas são liberadas.
+- **Fase 2, commit ou abort (execução):** se todos votaram "sim", o coordenador manda efetivar. Se um único participante votou "não" (ou sumiu), manda todo mundo desfazer (*abort*). Só então as travas são liberadas.
 
 ```{mermaid}
 %%| label: fig-2pc
-%%| fig-cap: "Protocolo 2PC na compra do tênis. As travas ficam seguradas desde a fase 1 até o fim da fase 2."
+%%| fig-cap: "Protocolo 2PC na compra do tênis. As travas ficam mantidas desde a fase 1 até o fim da fase 2."
 sequenceDiagram
     participant C as Coordenador
     participant E as Estoque
@@ -75,11 +78,18 @@ sequenceDiagram
     C->>F: pode gerar a etiqueta?
     E-->>C: sim
     P-->>C: sim
-    F-->>C: sim
-    Note over C,F: Fase 2 - commit. Todos votaram sim, então todos efetivam
-    C->>E: efetive
-    C->>P: efetive
-    C->>F: efetive
+    F-->>C: sim / não
+    alt Todos votam sim
+        Note over C,F: Fase 2 - commit
+        C->>E: efetive
+        C->>P: efetive
+        C->>F: efetive
+    else Algum vota não ou falha
+        Note over C,F: Fase 2 - abort (desfazer)
+        C->>E: desfaça (abort)
+        C->>P: desfaça (abort)
+        C->>F: desfaça (abort)
+    end
 ```
 
 O que o 2PC **proíbe**:
@@ -91,25 +101,27 @@ Esse é o calcanhar de Aquiles: com as travas seguradas em todos os serviços du
 
 ### Saga: a Bailarina Flexível
 
-A Saga desiste de travar o mundo inteiro de uma vez e abraça a realidade assíncrona dos microsserviços [@garciamolina1987sagas; @richardson2018microservices, cap. 4; @newman2021building, cap. 6]. Em vez de uma transação atômica gigante, ela é uma sequência de **transações locais** (T1, T2, T3...), cada uma confirmada no banco do seu próprio serviço, e cada uma com a sua **compensação** (C1, C2...), uma ação que desfaz o seu efeito. Se um passo falha, o sistema executa as compensações dos passos já feitos, em ordem inversa. As Sagas se organizam de duas formas [@microsoft2026saga]:
+A Saga desiste de travar o mundo inteiro de uma vez e abraça a realidade assíncrona dos microsserviços [@richardson2018microservices, cap. 4; @newman2021building, cap. 6]. Em vez de uma transação atômica gigante, ela é uma sequência de **transações locais** (T1, T2, T3...), cada uma confirmada no banco do seu próprio serviço, e cada uma com a sua **compensação** (C1, C2...), uma ação que desfaz o seu efeito [@garciamolina1987sagas]. Se um passo falha, o sistema executa as compensações dos passos já feitos, em ordem inversa. As Sagas se organizam de duas formas [@microsoft2026saga]:
 
 - **Coreografia:** cada serviço sabe o que fazer ouvindo os eventos dos outros, um "passa-repasse" sem chefe central.
 - **Orquestração:** um maestro central (o orquestrador) dita os passos e comanda o plano de resgate se algo der errado.
 
+No exemplo da compra do tênis, ilustrado no diagrama abaixo (Figura 2), usamos **orquestração**: o orquestrador coordena a chamada sequencial de cada serviço e, em caso de erro no Frete, dispara as compensações em ordem inversa.
+
 ```{mermaid}
 %%| label: fig-saga
-%%| fig-cap: "Saga na compra do tênis. Linhas contínuas: caminho feliz. Linhas tracejadas: compensação, em ordem inversa, quando o Frete falha."
+%%| fig-cap: "Saga orquestrada na compra do tênis. Linhas contínuas: caminho feliz. Linhas tracejadas: compensação, em ordem inversa, quando o Frete falha."
 flowchart LR
-    T1["T1 Estoque: reserva o tênis"] -->|evento| T2["T2 Pagamento: cobra o cartão"]
-    T2 -->|evento| T3["T3 Frete: gera a etiqueta"]
+    T1["T1 Estoque: reserva o tênis"] -->|orquestrador chama| T2["T2 Pagamento: cobra o cartão"]
+    T2 -->|orquestrador chama| T3["T3 Frete: gera a etiqueta"]
     T3 -. falhou .-> C2["C2 Pagamento: estorna"]
     C2 -.-> C1["C1 Estoque: devolve à prateleira"]
 ```
 
 O que a Saga **proíbe**:
 
-- **Passo sem compensação definida.** Cada transação local com efeito no mundo precisa ter o seu "desfazer" escrito antes de ir para produção.
-- **Compensação que falha e fica por isso mesmo.** Ela precisa poder ser repetida até dar certo, e por isso deve ser **idempotente**: executá-la duas vezes não pode estornar duas vezes. O próprio artigo, ao tratar compensação, repete os passos que falharam até concluírem e usa o identificador da transação para descartar mensagens duplicadas [@fan2020twopc, p. 10].
+- **Passo sem compensação definida.** Cada transação local com efeito no mundo precisa ter o seu "desfazer" escrito antes de ir para produção. O último passo não precisa de compensação: se ele falha, não há nada depois dele para desfazer, e se dá certo a Saga terminou.
+- **Compensação que falha e fica por isso mesmo.** Ela precisa poder ser repetida até dar certo, e por isso deve ser **idempotente**: executá-la duas vezes não pode estornar duas vezes. Fan et al. [@fan2020twopc, p. 10], ao tratar a compensação do 2PC\*, repetem os passos que falharam até concluírem e usam o identificador da transação para descartar mensagens duplicadas.
 - **Segurar trava de outro serviço, ou mexer no banco alheio.** Cada transação local só toca os dados do seu dono.
 - **Tratar estado intermediário como definitivo.** Estoque "reservado" ainda não é estoque "vendido": o pedido pode ser cancelado logo adiante.
 
@@ -170,7 +182,7 @@ Como sempre, a arquitetura cobra o seu pedágio. Cada abordagem favorece certos 
 |---|---|---|---|
 | Consistência (quando os dados de todos os serviços concordam) | Favorecida | Comprometida | No 2PC, ou tudo mudou ou nada mudou. Na Saga, há uma janela, entre o primeiro passo e a última compensação, em que o sistema fica "inconsistente por alguns instantes" e outros leitores enxergam estados intermediários [@fan2020twopc, p. 3; @richardson2018microservices, cap. 4] |
 | Vazão sob contenção (pedidos por segundo disputando os mesmos dados) | Comprometida | Favorecida | O 2PC segura as travas até a decisão final, e a vazão desaba quando a disputa cresce (dados do artigo abaixo). A Saga só segura travas locais e curtas, como no exemplo aplicado |
-| Latência (tempo de resposta de uma compra) | Comprometida | Depende da carga | No 2PC, a resposta segue o participante mais lento e cresce com a disputa. Na Saga, é a soma dos passos, e não cresce por espera de travas alheias |
+| Latência (tempo de resposta de uma compra) | Comprometida | Favorecida | No 2PC, a resposta segue o participante mais lento e cresce com a disputa. Na Saga, é a soma dos passos e não cresce por espera de travas |
 | Disponibilidade e autonomia (o que acontece se um serviço fica lento ou cai) | Comprometida | Favorecida | No 2PC, um participante lerdo trava o grupo, e o artigo lista perda de serviço e atrasos de rede como fatores incontroláveis na nuvem [@fan2020twopc, p. 2]. Na Saga, cada serviço avança por conta própria e uma falha vira compensação, não bloqueio |
 | Esforço de desenvolvimento (código que o time escreve por operação de negócio) | Favorecido | Comprometido | No 2PC, o protocolo mora no middleware, e o artigo o injeta no código de negócio por uma anotação [@fan2020twopc, p. 10]. Na Saga, é preciso escrever, testar e tornar idempotente a compensação de cada passo, a "lógica adicional" que o artigo cita como custo das alternativas por compensação [@fan2020twopc, p. 2] |
 
@@ -227,7 +239,7 @@ Os critérios abaixo são condições que dá para verificar no seu sistema.
 
 ::: {.callout-note}
 ## Slides deste tópico
-A apresentação está em [`slides.qmd`](slides.qmd) — 18 slides com os mesmos diagramas, exemplos e trade-offs deste texto.
+A apresentação está em [`slides.qmd`](slides.qmd) — 19 slides com os mesmos diagramas, exemplos e trade-offs deste texto.
 :::
 
 ## Referências
