@@ -39,6 +39,8 @@ website:
             text: "04 — Arquitetura Cliente-Servidor"
           - href: content/05-microsservicos/index.qmd
             text: "05 — Microsserviços"
+          - href: content/06-transacoes-em-arquiteturas-distribuidas/index.qmd
+            text: "06 — Transações Distribuídas: 2PC e Saga"
           - href: content/00-modelo/index.qmd
             text: "00. Modelo de Tópico"
           - href: content/04-notacoes-arquiteturais/index.qmd
