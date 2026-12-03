@@ -1,0 +1,76 @@
+/* CSS ajustado para os slides de rastreabilidade */
+
+.reveal #title-slide h1 {
+  font-size: 2em;
+}
+
+.reveal #title-slide .quarto-title-authors {
+  display: block;
+  margin-top: 1.2em;
+  font-size: 0.65em;
+  line-height: 1.4;
+}
+
+.reveal #title-slide .quarto-title-author,
+.reveal #title-slide .quarto-title-author-name {
+  display: inline;
+  width: auto;
+  margin: 0;
+}
+
+.reveal #title-slide .quarto-title-author:not(:last-child)::after {
+  content: " · ";
+}
+
+.reveal #title-slide .date {
+  margin-top: 1.2em;
+  font-size: 0.65em;
+}
+
+/* Diagrama vertical sem números de linha */
+.reveal .trace-flow-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  margin: 0.45em auto;
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+/* Tabelas mais compactas */
+.reveal table {
+  font-size: 0.78em;
+}
+
+.reveal th,
+.reveal td {
+  padding: 0.25em 0.45em;
+}
+
+/* Mais espaço útil no slide */
+.reveal h2 {
+  margin-bottom: 0.4em;
+}
+
+
+/* Slide do exemplo aplicado: evita corte da última funcionalidade */
+.reveal section#exemplo-agendamento .compact-slide {
+  font-size: 0.82em;
+}
+
+.reveal section#exemplo-agendamento .compact-slide p {
+  margin-top: 0.35em;
+  margin-bottom: 0.35em;
+}
+
+.reveal section#exemplo-agendamento .compact-slide ul {
+  margin-top: 0.25em;
+  margin-bottom: 0.2em;
+}
+
+.reveal section#exemplo-agendamento .compact-slide li {
+  margin-bottom: 0.12em;
+}

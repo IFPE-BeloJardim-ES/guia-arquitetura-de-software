@@ -43,6 +43,8 @@ website:
             text: "00. Modelo de Tópico"
           - href: content/04-notacoes-arquiteturais/index.qmd
             text: "04. Notações Arquiteturais"
+          - href: content/09-Rastreabilidade-entre-requisitos-e-arquitetura/index.qmd
+            text: "09. Rastreabilidade entre Requisitos e Arquitetura"
     right:
       - icon: github
         href: "https://github.com/IFPE-BeloJardim-ES/guia-arquitetura-de-software"
